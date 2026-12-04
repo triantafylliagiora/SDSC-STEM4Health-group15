@@ -1,6 +1,26 @@
-# SDSC-STEM4Health
+# Decode the Bioreactor: SDSC STEM4Health Hackathon (2nd place)
 
-> **Team 15, "Decode the Bioreactor":** the project lives in [`bioreactor_decoding/`](bioreactor_decoding/). Start with [bioreactor_decoding/README.md](bioreactor_decoding/README.md) (quick start, model registry, docs). The rest of this file is the hackathon's template README; the root files (`environment.yml`, `project.toml`, `Brewfile`, `init.d/`) configure the Renku session image.
+Forecasting 13 days of a CHO cell culture (viable and total cell density, glucose, lactate) from its first measurement and its feeding plan, at the Swiss Data Science Center STEM4Health hackathon, November 2026. Team 15 placed **2nd**; the jury highlighted the mechanistic part of the model and how clearly we explained it.
+
+**Approach.** A mechanistic ODE model draws the curve of each run, and machine learning corrects only its errors. "Soft sensors" turn the feed and volume logs into indirect measurements (for example the substrate level implied by the feeding controller). The final model reached **7.3% MAPE in cross-validation** over 49 labelled batches and **6.81% on the 12 hidden test batches**. A second solution flags unusual batches from the forecast residuals, learning only from normal runs.
+
+![Final model vs measured values on 10 held-out batches](bioreactor_decoding/reports/figures/option_a.png)
+
+### My part (Triantafyllia Giora)
+
+- **Shared data table and frozen split.** Built the batch × day modelling table and joined it to a fixed batch-wise split (39 development batches in 5 folds, 10 holdout, 12 test), so every model in the team was compared on the same batches.
+- **Machine-learning model.** Ridge, gradient boosting and XGBoost on a log-ratio-to-mean-curve target (9.6% vs 13.8% MAPE for the naive target). Adding the soft-sensor features brought it to **8.2%** in cross-validation, on par with the team's hybrid v3 (7.70% vs 7.67% on the same folds). It is in the pipeline as [`ml_sensors`](bioreactor_decoding/bioreactor_decoding/modeling/ml_sensors.py).
+- **Honest evaluation.** Proposed the rule that a change is kept only if it helps on average *and* in most folds. A blend that looked 0.2 points better in CV did not help on the test set, which is within the noise of 12 batches.
+- **Anomaly detection.** Built the residual-based anomaly screen on the final hybrid model and prepared the results and anomaly slides.
+
+The full pipeline, model registry and report are in [`bioreactor_decoding/`](bioreactor_decoding/) (start with its [README](bioreactor_decoding/README.md) and [report](bioreactor_decoding/reports/report.pdf)). Team repository: [SwissDataScienceCenter/SDSC-STEM4Health-group15](https://github.com/SwissDataScienceCenter/SDSC-STEM4Health-group15). The challenge data belong to the organisers and are not included.
+
+---
+
+<details>
+<summary>Original hackathon template README</summary>
+
+> The root files (`environment.yml`, `project.toml`, `Brewfile`, `init.d/`) configure the Renku session image.
 
 ## Getting started in the SDSC STEM4Health Hackathon
 
@@ -140,3 +160,5 @@ Sessions keep running when you close your browser. Please free up resources when
 
 ## Need help?
 Ask the SDSC coordinators or the Renku team on site, or write to `hello@renku.io` with the subject *[SDSC STEM4Health] Your topic*.
+
+</details>
